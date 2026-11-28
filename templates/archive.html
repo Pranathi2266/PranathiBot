@@ -1,0 +1,136 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Archived Chats - PranathiBot</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: #f3f4f8;
+            color: #222;
+        }
+
+        header {
+            background: #202333;
+            color: white;
+            padding: 20px 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+        }
+
+        header h2 {
+            margin: 0;
+            font-size: 21px;
+        }
+
+        header a {
+            color: white;
+            text-decoration: none;
+            border: 1px solid #aaa;
+            padding: 9px 13px;
+            border-radius: 7px;
+        }
+
+        main {
+            max-width: 850px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .chat-item {
+            background: white;
+            border: 1px solid #e4e4e4;
+            border-radius: 9px;
+            padding: 16px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .chat-title {
+            font-weight: bold;
+            overflow-wrap: anywhere;
+        }
+
+        .chat-id {
+            color: #888;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        button {
+            background: #5265d8;
+            color: white;
+            border: 0;
+            border-radius: 7px;
+            padding: 10px 14px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #394bb8;
+        }
+
+        .empty {
+            text-align: center;
+            color: #777;
+            background: white;
+            padding: 35px 20px;
+            border-radius: 9px;
+        }
+
+        @media (max-width: 550px) {
+            header {
+                padding: 16px;
+            }
+
+            .chat-item {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h2>🗂 Archived Chats</h2>
+        <a href="/">← Back to PranathiBot</a>
+    </header>
+
+    <main>
+        {% if conversations %}
+            {% for item in conversations %}
+                <div class="chat-item">
+                    <div>
+                        <div class="chat-title">{{ item.title }}</div>
+                        <div class="chat-id">Archived conversation</div>
+                    </div>
+
+                    <form action="/conversation/{{ item.thread_id }}/restore"
+                          method="POST">
+                        <button type="submit">Restore</button>
+                    </form>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="empty">
+                You don't have any archived chats.
+            </div>
+        {% endif %}
+    </main>
+</body>
+</html>

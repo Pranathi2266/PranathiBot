@@ -1,0 +1,815 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PranathiBot - AI Assistant</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f3f4f8;
+            height: 100vh;
+            display: flex;
+            color: #222;
+            overflow: hidden;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 260px;
+            flex-shrink: 0;
+            background: #202333;
+            color: white;
+            padding: 25px 15px;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .logo {
+            font-size: 23px;
+            font-weight: bold;
+            margin-bottom: 30px;
+        }
+
+        .new-chat {
+            display: block;
+            padding: 12px;
+            border: 1px solid #777;
+            border-radius: 8px;
+            color: white;
+            text-decoration: none;
+            text-align: center;
+            margin-bottom: 18px;
+        }
+
+        .new-chat:hover,
+        .archive-link:hover {
+            background: #34394d;
+        }
+
+        .sidebar h3 {
+            font-size: 14px;
+            color: #aaa;
+            margin: 12px 0 15px;
+        }
+
+        .archive-link {
+            display: block;
+            color: #ddd;
+            text-decoration: none;
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 13px;
+            margin-bottom: 10px;
+        }
+
+        .conversation-item {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-bottom: 5px;
+            border-radius: 6px;
+        }
+
+        .conversation-item:hover {
+            background: #34394d;
+        }
+
+        .conversation {
+            flex: 1;
+            min-width: 0;
+            display: block;
+            padding: 11px 7px 11px 11px;
+            color: #ddd;
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 14px;
+            overflow-wrap: anywhere;
+        }
+
+        .pin-mark {
+            color: #f4cf65;
+            margin-right: 4px;
+        }
+
+        /* THREE-DOT MENU */
+        .conversation-menu {
+            position: relative;
+            flex-shrink: 0;
+            margin-right: 5px;
+        }
+
+        .conversation-menu summary {
+            list-style: none;
+            cursor: pointer;
+            color: #ddd;
+            padding: 5px 9px;
+            border-radius: 5px;
+            font-size: 20px;
+            line-height: 1;
+        }
+
+        .conversation-menu summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .conversation-menu summary:hover {
+            background: #4a5068;
+        }
+
+        .menu-content {
+            position: absolute;
+            right: 0;
+            top: 30px;
+            z-index: 20;
+            width: 190px;
+            padding: 7px;
+            background: white;
+            color: #222;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.2);
+        }
+
+        .menu-content form {
+            margin: 0;
+        }
+
+        .menu-content button {
+            display: block;
+            width: 100%;
+            padding: 9px 10px;
+            border: 0;
+            border-radius: 5px;
+            background: transparent;
+            color: #222;
+            text-align: left;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .menu-content button:hover {
+            background: #f0f1f5;
+        }
+
+        .rename-form {
+            padding: 7px 5px;
+            border-top: 1px solid #eee;
+            margin-top: 4px !important;
+        }
+
+        .rename-form input {
+            width: 100%;
+            padding: 7px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            margin-bottom: 5px;
+            font-size: 12px;
+        }
+
+        .rename-form button {
+            background: #5265d8;
+            color: white;
+            text-align: center;
+        }
+
+        .rename-form button:hover {
+            background: #394bb8;
+            color: white;
+        }
+
+        .delete-button {
+            color: #c62828 !important;
+        }
+
+        /* MAIN */
+        .main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            height: 100vh;
+        }
+
+        .header {
+            height: 70px;
+            flex-shrink: 0;
+            background: white;
+            display: flex;
+            align-items: center;
+            padding: 0 30px;
+            border-bottom: 1px solid #eee;
+            font-size: 19px;
+            font-weight: bold;
+        }
+
+        /* CHAT AREA */
+        .chat-area {
+            flex: 1;
+            min-height: 0;
+            overflow-y: auto;
+            padding: 30px;
+        }
+
+        .welcome {
+            text-align: center;
+            margin: 100px auto 30px;
+        }
+
+        .welcome h1 {
+            font-size: 30px;
+            margin-bottom: 12px;
+            color: #303653;
+        }
+
+        .welcome p {
+            color: #777;
+            margin: 8px 0;
+        }
+
+        /* MESSAGE ROW */
+        .message-row {
+            display: flex;
+            align-items: flex-start;
+            width: 100%;
+            max-width: 1000px;
+            margin: 0 auto 22px;
+            gap: 12px;
+        }
+
+        .message-row.assistant {
+            justify-content: flex-start;
+        }
+
+        .message-row.user {
+            justify-content: flex-end;
+        }
+
+        .avatar {
+            width: 38px;
+            height: 38px;
+            min-width: 38px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+
+        .message-row.assistant .avatar {
+            background: #5265d8;
+            color: white;
+        }
+
+        .message-row.user .avatar {
+            background: #dce4ff;
+            color: #303653;
+            order: 2;
+        }
+
+        .message-box {
+            display: inline-block;
+            width: fit-content;
+            max-width: min(75%, 750px);
+            padding: 12px 16px;
+            border-radius: 12px;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+            height: auto;
+        }
+
+        .message-row.assistant .message-box {
+            background: white;
+            border: 1px solid #e5e5e5;
+        }
+
+        .message-row.user .message-box {
+            background: #e1e8ff;
+            text-align: right;
+        }
+
+        .message-box strong {
+            display: block;
+            margin-bottom: 7px;
+            font-size: 14px;
+        }
+
+        .message-content {
+            font-size: 15px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        /* INPUT AREA */
+        .bottom {
+            flex-shrink: 0;
+            background: white;
+            padding: 20px 30px;
+            border-top: 1px solid #eee;
+        }
+
+        .chat-form {
+            max-width: 850px;
+            margin: auto;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .chat-form input[type="text"] {
+            flex: 1;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            outline: none;
+            font-size: 15px;
+            min-width: 0;
+        }
+
+        .chat-form input[type="text"]:focus {
+            border-color: #5265d8;
+        }
+
+        .attach-label {
+            cursor: pointer;
+            padding: 12px;
+            font-size: 20px;
+        }
+
+        .chat-form button {
+            background: #5265d8;
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        .chat-form button:hover {
+            background: #394bb8;
+        }
+
+        #fileName {
+            max-width: 850px;
+            margin: 8px auto;
+            color: #777;
+            font-size: 13px;
+        }
+         .typing-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    margin: 8px 0;
+    color: #777;
+    font-size: 14px;
+}
+
+.typing-dots {
+    display: inline-flex;
+    gap: 4px;
+}
+
+.typing-dots span {
+    width: 6px;
+    height: 6px;
+    background: #888;
+    border-radius: 50%;
+    animation: typing 1.2s infinite ease-in-out;
+}
+
+.typing-dots span:nth-child(2) {
+    animation-delay: 0.2s;
+}
+
+.typing-dots span:nth-child(3) {
+    animation-delay: 0.4s;
+}
+
+@keyframes typing {
+    0%, 60%, 100% {
+        transform: translateY(0);
+        opacity: 0.4;
+    }
+    30% {
+        transform: translateY(-5px);
+        opacity: 1;
+    }
+}
+        /* MOBILE */
+        @media (max-width: 650px) {
+            .sidebar {
+                width: 145px;
+                padding: 15px 8px;
+            }
+
+            .logo {
+                font-size: 16px;
+            }
+
+            .new-chat {
+                font-size: 12px;
+                padding: 10px 4px;
+            }
+
+            .sidebar h3 {
+                font-size: 11px;
+            }
+
+            .conversation {
+                font-size: 12px;
+                padding: 8px 4px;
+            }
+
+            .menu-content {
+                width: 165px;
+            }
+
+            .header {
+                padding: 0 15px;
+            }
+
+            .chat-area {
+                padding: 15px;
+            }
+
+            .message-row {
+                gap: 8px;
+            }
+
+            .message-box {
+                max-width: 85%;
+                padding: 10px 12px;
+            }
+
+            .message-content {
+                font-size: 14px;
+            }
+
+            .bottom {
+                padding: 12px;
+            }
+
+            .chat-form input[type="text"] {
+                padding: 12px 8px;
+                font-size: 13px;
+            }
+
+            .chat-form button {
+                padding: 12px;
+            }
+
+            .welcome {
+                margin-top: 60px;
+            }
+
+            .welcome h1 {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="logo">🤖 PranathiBot</div>
+
+        <a href="/" class="new-chat">+ New Chat</a>
+        <a href="/archive" class="archive-link">🗂 Archived Chats</a>
+
+        <h3>CHAT HISTORY</h3>
+
+        {% for item in conversations %}
+            <div class="conversation-item">
+                <a class="conversation" href="/?thread_id={{ item.thread_id }}">
+                    {% if item.is_pinned %}
+                        <span class="pin-mark">📌</span>
+                    {% endif %}
+                    {{ item.title }}
+                </a>
+
+                <details class="conversation-menu">
+                    <summary title="Conversation options">⋮</summary>
+
+                    <div class="menu-content">
+                        <form action="/conversation/{{ item.thread_id }}/pin" method="POST">
+                            <button type="submit">
+                                {% if item.is_pinned %}Unpin{% else %}Pin{% endif %}
+                            </button>
+                        </form>
+
+                        <form action="/conversation/{{ item.thread_id }}/share" method="POST">
+                            <button type="submit">Share</button>
+                        </form>
+
+                        <form action="/conversation/{{ item.thread_id }}/archive" method="POST">
+                            <button type="submit">Archive</button>
+                        </form>
+
+                        <form action="/conversation/{{ item.thread_id }}/rename"
+                              method="POST" class="rename-form">
+                            <input type="text"
+                                   name="new_title"
+                                   placeholder="New chat name"
+                                   maxlength="80"
+                                   required>
+                            <button type="submit">Rename</button>
+                        </form>
+
+                        <form action="/conversation/{{ item.thread_id }}/delete"
+                              method="POST"
+                              onsubmit="return confirm('Delete this conversation permanently? This cannot be undone.');">
+                            <button type="submit" class="delete-button">Delete</button>
+                        </form>
+                    </div>
+                </details>
+            </div>
+        {% endfor %}
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main">
+        <header class="header">
+            AI Personal Assistant
+        </header>
+
+        <!-- CHAT AREA -->
+        <section class="chat-area" id="chatArea">
+            {% if not history %}
+                <div class="welcome">
+                    <h1>Hey! Welcome to PranathiBot 👋</h1>
+                    <p>Your intelligent AI assistant powered by Groq and LangGraph.</p>
+                    <p>Ask questions, search the web, or upload documents.</p>
+                </div>
+            {% endif %}
+
+            {% for message in history %}
+                <div class="message-row {{ message.role }}">
+                    <div class="avatar">
+                        {% if message.role == "user" %}You{% else %}AI{% endif %}
+                    </div>
+
+                    <div class="message-box">
+                        <strong>
+                            {% if message.role == "user" %}You{% else %}PranathiBot{% endif %}
+                        </strong>
+
+                        <div class="message-content">{{ message.content }}</div>
+                    </div>
+                </div>
+            {% endfor %}
+        </section>
+
+        <!-- INPUT AREA -->
+        <footer class="bottom">
+          <form action="/chat"
+      method="POST"
+      enctype="multipart/form-data"
+      class="chat-form"
+      id="chatForm">
+
+                <input type="hidden" name="thread_id" value="{{ thread_id }}">
+
+                <input type="file"
+                       name="file"
+                       id="fileInput"
+                       accept=".pdf,.docx,.txt,.md"
+                       style="display:none;">
+
+                <label for="fileInput"
+                       class="attach-label"
+                       title="Attach document">📎</label>
+
+                <input type="text"
+                       name="message"
+                       placeholder="Message PranathiBot..."
+                       required
+                       autocomplete="off">
+
+                <button type="submit">Send</button>
+            </form>
+
+            <div id="fileName"></div>
+        </footer>
+    </main>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify/dist/purify.min.js"></script>
+    
+<script>
+    const chatArea = document.getElementById("chatArea");
+    const chatForm = document.getElementById("chatForm");
+
+    const fileInput = document.getElementById("fileInput");
+    const fileName = document.getElementById("fileName");
+
+    const messageInput = chatForm.querySelector(
+        'input[name="message"]'
+    );
+
+    const sendButton = chatForm.querySelector(
+        'button[type="submit"]'
+    );
+    // Render Markdown safely
+function renderMarkdown(element, content) {
+
+    const html = marked.parse(content);
+
+    element.innerHTML = DOMPurify.sanitize(html);
+}
+    // Scroll to the latest message
+    chatArea.scrollTop = chatArea.scrollHeight;
+
+    // Display selected filename
+    fileInput.addEventListener("change", function () {
+        fileName.textContent = this.files.length
+            ? "Selected: " + this.files[0].name
+            : "";
+    });
+
+    // Create a chat message
+    function addMessage(role, content = "") {
+
+        const welcome = chatArea.querySelector(".welcome");
+
+        if (welcome) {
+            welcome.remove();
+        }
+
+        const row = document.createElement("div");
+        row.className = "message-row " + role;
+
+        const avatar = document.createElement("div");
+        avatar.className = "avatar";
+        avatar.textContent = role === "user" ? "You" : "AI";
+
+        const box = document.createElement("div");
+        box.className = "message-box";
+
+        const heading = document.createElement("strong");
+        heading.textContent =
+            role === "user" ? "You" : "PranathiBot";
+
+        const messageContent = document.createElement("div");
+        messageContent.className = "message-content";
+        messageContent.textContent = content;
+
+        box.appendChild(heading);
+        box.appendChild(messageContent);
+
+        row.appendChild(avatar);
+        row.appendChild(box);
+
+        chatArea.appendChild(row);
+        chatArea.scrollTop = chatArea.scrollHeight;
+
+        return messageContent;
+    }
+
+    // Handle chat submission without refreshing the page
+    chatForm.addEventListener("submit", async function (event) {
+
+        event.preventDefault();
+
+        const message = messageInput.value.trim();
+
+        if (!message) return;
+
+        // Immediately display user message
+        addMessage("user", message);
+
+        // Create an empty assistant message
+        // Create assistant message with generating indicator
+const assistantMessage = addMessage("assistant");
+
+assistantMessage.innerHTML = `
+    <div class="typing-indicator">
+        <span>PranathiBot is thinking</span>
+        <span class="typing-dots">
+            <span></span>
+            <span></span>
+            <span></span>
+        </span>
+    </div>
+`;
+
+        const formData = new FormData(chatForm);
+
+        // Clear input
+        messageInput.value = "";
+
+        sendButton.disabled = true;
+        sendButton.textContent = "Generating...";
+
+        try {
+
+            const response = await fetch("/chat", {
+                method: "POST",
+                body: formData
+            });
+
+            if (!response.ok) {
+                const errorText = await response.text();
+                throw new Error(errorText);
+            }
+
+            if (!response.body) {
+                throw new Error("Streaming is not supported by this response.");
+            }
+
+            // Read incoming response chunks
+            const reader = response.body.getReader();
+            const decoder = new TextDecoder();
+
+            let fullResponse = "";
+
+            while (true) {
+
+                const { value, done } = await reader.read();
+
+                if (done) break;
+
+                const chunk = decoder.decode(value, {
+                    stream: true
+                });
+
+                fullResponse += chunk;
+
+// Remove generating indicator when first response arrives
+if (fullResponse.trim()) {
+    renderMarkdown(assistantMessage, fullResponse);
+}
+
+                // Display text as it arrives
+                renderMarkdown(assistantMessage, fullResponse);
+
+                chatArea.scrollTop = chatArea.scrollHeight;
+            }
+
+            // Decode any remaining bytes
+            fullResponse += decoder.decode();
+
+            renderMarkdown(assistantMessage, fullResponse);
+
+            if (!fullResponse) {
+                assistantMessage.textContent =
+                    "No response received.";
+            }
+
+        } catch (error) {
+
+            console.error("Streaming error:", error);
+
+            assistantMessage.textContent =
+                "Sorry, something went wrong: " + error.message;
+
+        } finally {
+
+            sendButton.disabled = false;
+            sendButton.textContent = "Send";
+
+            fileInput.value = "";
+            fileName.textContent = "";
+
+            messageInput.focus();
+            chatArea.scrollTop = chatArea.scrollHeight;
+        }
+    });
+
+    // Keep only one conversation menu open at a time
+    document.querySelectorAll(".conversation-menu").forEach(menu => {
+
+        menu.addEventListener("toggle", function () {
+
+            if (this.open) {
+
+                document.querySelectorAll(".conversation-menu")
+                    .forEach(otherMenu => {
+
+                        if (otherMenu !== this) {
+                            otherMenu.open = false;
+                        }
+
+                    });
+
+            }
+
+        });
+
+    });
+</script>
+
+</body>
+</html>

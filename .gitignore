@@ -223,3 +223,12 @@ __marimo__/
 .streamlit/secrets.toml
 Pranathibot/
 *.env
+# PranathiBot local files
+.vscode/
+data/
+chroma_db/
+uploads/
+
+# Local testing files
+test_gemini.py
+test_groq.py
