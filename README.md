@@ -3,7 +3,16 @@
 PranathiBot is an **Agentic AI-powered personal assistant** built using Python, LangGraph, and Groq. It goes beyond traditional chatbots by using an LLM-driven workflow to understand user queries, select appropriate tools, retrieve information, and generate intelligent responses.
 
 The application supports document-based question answering, web search, conversation history, memory, and real-time streaming responses through an interactive web interface.
+## 📸 Application Screenshots
 
+### Main Chat Interface
+![PranathiBot Chat Interface](images/Interface.png)
+
+### Document-Based Question Answering
+![Document Chat](images/flow.png)
+
+### Archived Conversations
+![Archived Conversations](images/archive.png)
 ## ✨ Features
 
 - **Agentic AI Workflow:** Uses LangGraph to manage the chatbot workflow and tool execution.
